@@ -794,7 +794,54 @@ skill-slug/
 
 **Step 8: Git pre-commit hook setup** (if git repo exists)
 
-[Use existing git hook setup logic]
+**Check if skill has git repository:**
+
+Tool: `filesystem:list_directory(path="{SKILLS_DIR}/{skill-slug}/")`
+
+If `.git` directory exists:
+
+1. **Check if hooks directory exists:**
+   Tool: `filesystem:list_directory(path="{SKILLS_DIR}/{skill-slug}/.git/hooks/")`
+
+   If doesn't exist:
+   Tool: `filesystem:create_directory(path="{SKILLS_DIR}/{skill-slug}/.git/hooks/")`
+
+2. **Create pre-commit hook file:**
+
+   Tool: `filesystem:write_file(
+     path="{SKILLS_DIR}/{skill-slug}/.git/hooks/pre-commit",
+     content="#!/bin/bash
+# Auto-rebuild ZIP file when committing changes to skill files
+
+cd \"$(git rev-parse --show-toplevel)\"
+
+echo \"Rebuilding {skill-slug}.zip...\"
+zip -r {skill-slug}.zip . -x \"*.git*\" -x \"*.claude*\" -x \"__MACOSX*\" -x \"*.DS_Store\" -q
+
+# Add the updated ZIP to this commit
+git add {skill-slug}.zip
+
+echo \"ZIP file updated and staged for commit\"
+"
+   )`
+
+3. **CRITICAL: Make hook executable:**
+
+   bash_tool: `chmod +x {SKILLS_DIR}/{skill-slug}/.git/hooks/pre-commit`
+
+   **Without this step, Git will ignore the hook!**
+
+4. **Inform user:**
+   ```
+   ✅ Git pre-commit hook installed
+   ✅ ZIP will auto-rebuild on every commit
+   ```
+
+If `.git` directory does NOT exist:
+   ```
+   ℹ️  No git repository detected - skipping pre-commit hook
+   ℹ️  Initialize git with: cd {SKILLS_DIR}/{skill-slug}/ && git init
+   ```
 
 **Step 9: Claude Code symlink** (if enabled in Phase 0.5)
 
@@ -1005,7 +1052,7 @@ skill-name/
 
 **Git Repository**: ✅ Initialized with initial commit (if user enabled) | ⏭️  Skipped (user can initialize later)
 
-**Git Hook**: Pre-commit hook has been set up (if git repo exists) - ZIP will auto-rebuild on every commit
+**Git Hook**: Pre-commit hook has been set up with executable permissions (if git repo exists) - ZIP will auto-rebuild on every commit
 
 **API Scripts**: Deployment scripts created - ready to deploy to Anthropic API
 
