@@ -18,7 +18,7 @@ python3 -m code.cli new --spec examples/minimal/skill.spec.json --out dist/test-
 echo ""
 
 echo "4. Testing packaging..."
-python3 -m code.cli pack --dir dist/test-output/document-summarizer --out dist/test-output.zip
+python3 -m code.cli pack --dir dist/test-output/summarizing-documents --out dist/test-output.zip
 echo ""
 
 echo "✅ All tests complete!"

@@ -26,14 +26,14 @@ python3 -m code.cli validate --spec examples/minimal/skill.spec.json
 python3 -m code.cli new --spec examples/minimal/skill.spec.json --out dist/
 
 # Package it for upload
-python3 -m code.cli pack --dir dist/document-summarizer --out dist/document-summarizer.zip
+python3 -m code.cli pack --dir dist/summarizing-documents --out dist/summarizing-documents.zip
 ```
 
 ## Step 3: Upload to Claude
 
 1. Open Claude (https://claude.ai)
 2. Click your profile → Settings → Skills
-3. Click "Upload" and select `dist/document-summarizer.zip`
+3. Click "Upload" and select `dist/summarizing-documents.zip`
 4. The skill is now active!
 
 ## Step 4: Test Your Skill
